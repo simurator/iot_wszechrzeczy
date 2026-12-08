@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>Air Monitor — Panel pomiarowy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="/">
+      <span class="brand-mark">A</span>
+      <span>AIR<span class="brand-light">MONITOR</span><small>ŚRODOWISKO / ESP32</small></span>
+    </a>
+    <div class="side-label">NAWIGACJA</div>
+    <a class="side-link active" href="#overview"><span class="side-icon">▦</span> Przegląd</a>
+    <a class="side-link" href="#history"><span class="side-icon">⌁</span> Historia pomiarów</a>
+    <div class="sidebar-bottom">
+      <div class="device-card">
+        <span class="device-dot" id="sideDot"></span>
+        <div><strong>ESP32 Monitor</strong><small id="sideStatus">Sprawdzanie połączenia</small></div>
+      </div>
+      <div class="side-foot">AIR MONITOR <span>v1.0</span></div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="mobile-brand"><span class="brand-mark">A</span> AIR MONITOR</div>
+      <div class="breadcrumb">Urządzenia <span>/</span> <strong>Monitor powietrza</strong></div>
+      <div class="topbar-right">
+        <div class="last-update"><span class="pulse"></span><span id="lastUpdate">Oczekiwanie na dane</span></div>
+        <div class="connection-pill offline" id="connection"><i></i><span>Łączenie...</span></div>
+      </div>
+    </header>
+
+    <section class="page-section" id="overview">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">PANEL KONTROLNY</div>
+          <h1>Monitor powietrza</h1>
+          <p>Aktualne warunki środowiskowe i podgląd historii pomiarów.</p>
+        </div>
+        <div class="heading-date"><span class="date-icon">▦</span><span id="todayDate">—</span></div>
+      </div>
+
+      <div class="alert-banner" id="alarmBanner" role="alert">
+        <span class="alert-symbol">!</span>
+        <div><strong>Alarm temperatury</strong><small>Temperatura osiągnęła lub przekroczyła próg 28°C.</small></div>
+        <span class="alert-tag">WYMAGA UWAGI</span>
+      </div>
+
+      <div class="section-row">
+        <div><h2>Aktualne pomiary</h2><p>Odczyt odświeżany automatycznie co 2 sekundy</p></div>
+        <span class="live-label"><span></span> NA ŻYWO</span>
+      </div>
+
+      <div class="metric-grid">
+        <article class="metric-card temperature">
+          <div class="metric-top"><div class="metric-icon">°</div><span class="metric-kicker">DHT11 · CZUJNIK 01</span><span class="metric-menu">•••</span></div>
+          <div class="metric-name">Temperatura</div>
+          <div class="metric-value"><span id="temp">—</span><small>°C</small></div>
+          <div class="metric-bottom"><span class="metric-status" id="tempStatus">Oczekiwanie na odczyt</span><span class="metric-glyph">℃</span></div>
+        </article>
+        <article class="metric-card humidity">
+          <div class="metric-top"><div class="metric-icon">％</div><span class="metric-kicker">DHT11 · CZUJNIK 01</span><span class="metric-menu">•••</span></div>
+          <div class="metric-name">Wilgotność powietrza</div>
+          <div class="metric-value"><span id="hum">—</span><small>%</small></div>
+          <div class="metric-bottom"><span class="metric-status">Wilgotność względna</span><span class="metric-glyph">◌</span></div>
+        </article>
+        <article class="metric-card air">
+          <div class="metric-top"><div class="metric-icon">✳</div><span class="metric-kicker">SGP40 · CZUJNIK 02</span><span class="metric-menu">•••</span></div>
+          <div class="metric-name">Jakość powietrza</div>
+          <div class="metric-value quality-value" id="quality">—</div>
+          <div class="metric-bottom"><span class="metric-status">Indeks VOC: <strong id="voc">—</strong></span><span class="metric-glyph">✳</span></div>
+        </article>
+      </div>
+
+      <div class="section-row history-heading" id="history">
+        <div><h2>Historia pomiarów</h2><p>Zmiany temperatury i wilgotności w wybranym okresie</p></div>
+        <a class="export-button" id="exportButton" href="/export/csv?period=24h"><span>↓</span> Eksportuj CSV</a>
+      </div>
+
+      <section class="panel chart-panel">
+        <div class="chart-toolbar">
+          <div class="chart-title"><strong>Przebieg parametrów</strong><small>Temperatura i wilgotność w czasie</small></div>
+          <div class="period-switch" id="periods" aria-label="Zakres historii">
+            <button data-period="1h">1 godz.</button>
+            <button data-period="6h">6 godz.</button>
+            <button data-period="24h" class="selected">24 godz.</button>
+            <button data-period="7d">7 dni</button>
+            <button data-period="30d">30 dni</button>
+            <button data-period="all">Całość</button>
+          </div>
+        </div>
+        <div class="chart-legend">
+          <span><i class="legend-temp"></i> Temperatura <small>°C</small></span>
+          <span><i class="legend-hum"></i> Wilgotność <small>%</small></span>
+        </div>
+        <div class="chart-wrap"><canvas id="historyChart" aria-label="Wykres temperatury i wilgotności"></canvas><div class="chart-empty" id="chartEmpty">Brak pomiarów w wybranym okresie.</div></div>
+        <div class="chart-foot"><span id="recordCount">Ładowanie historii…</span><span>Dane zapisywane lokalnie na komputerze</span></div>
+      </section>
+
+      <section class="panel table-panel">
+        <div class="table-heading"><div><strong>Ostatnie odczyty</strong><small>Najnowsze pomiary zarejestrowane przez system</small></div><span class="table-count" id="tableCount">0 wpisów</span></div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>DATA I GODZINA</th><th>TEMPERATURA</th><th>WILGOTNOŚĆ</th><th>JAKOŚĆ POWIETRZA</th><th>VOC</th><th>STATUS</th></tr></thead>
+            <tbody id="historyBody"><tr><td colspan="6" class="empty-row">Oczekiwanie na dane…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="table-foot">Wyświetlanych jest maksymalnie 12 najnowszych wpisów z wybranego okresu.</div>
+      </section>
+
+      <footer class="footer"><span>AIR MONITOR</span> · ESP32 / DHT11 / SGP40 <span class="footer-right">Panel monitorowania środowiska</span></footer>
+    </section>
+  </main>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

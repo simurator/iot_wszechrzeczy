@@ -1,11 +1,24 @@
 {
 	"folders": [
 		{
+			"name": "iot",
 			"path": "../../../../../Desktop/iot"
+		},
+		{
+			"name": "static",
+			"path": "../../../../../Downloads/AirMonitor_UX_UI/air_monitor_ux/static"
+		},
+		{
+			"name": "templates",
+			"path": "../../../../../Downloads/AirMonitor_UX_UI/air_monitor_ux/templates"
 		},
 		{
 			"name": "iot_wszechrzeczy",
 			"path": ".."
+		},
+		{
+			"name": "templates",
+			"path": "../../../../../Downloads/AirMonitor_Python_ESP32/air_monitor_python/templates"
 		}
 	],
 	"settings": {}
